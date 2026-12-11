@@ -36,5 +36,7 @@ public class InMemoryUserRepository implements UserRepository{
     public void removeUser(int id) {
         User user = findUserByID(id);
         users.remove(user);
+
+
     }
 }
