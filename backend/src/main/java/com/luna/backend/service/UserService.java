@@ -4,6 +4,7 @@ import com.luna.backend.model.User;
 import com.luna.backend.repository.UserRepository;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 public class UserService {
 
@@ -18,13 +19,21 @@ public class UserService {
     }
 
     public void addNewUser(User user) {
-        if (user != null) {
-            String name = user.getName();
-            String email = user.getEmail();
-            if (name != null && !name.isBlank() && isValidEmail(email) && !isEmailAlreadyInUse(email)) {
-                userRepository.addNewUser(user);
-            }
+        if (user == null) {
+            throw new IllegalArgumentException("user cannot be null");
         }
+        String name = user.getName();
+        String email = user.getEmail();
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("name cannot be empty");
+        }
+        if (!isValidEmail(email)) {
+            throw new IllegalArgumentException("email is not valid");
+        }
+        if (isEmailAlreadyInUse(email)) {
+            throw new IllegalArgumentException("this email is already in use");
+        }
+        userRepository.addNewUser(user);
     }
 
     private boolean isValidEmail(String email) {
@@ -48,10 +57,15 @@ public class UserService {
     }
 
     public User findUserByID(int id) {
-        return userRepository.findUserByID(id);
+        User user = userRepository.findUserByID(id);
+        if (user == null) {
+            throw new NoSuchElementException("id does not exist");
+        }
+        return user;
     }
 
     public void removeUser(int id) {
+        findUserByID(id);
         userRepository.removeUser(id);
     }
 }
